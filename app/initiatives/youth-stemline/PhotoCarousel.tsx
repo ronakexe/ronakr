@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 export type Slide = { src: StaticImageData; alt: string }
 
 const GAP = 8 // px between slides
+const AUTO_ADVANCE_MS = 10_000 // moves on to the next photo after this long untouched
 
 // Horizontally scrollable strip that loops forever. Photos keep their own
 // proportions at the strip's full height, so the next one may peek in beside
@@ -100,7 +101,32 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     el.addEventListener('pointerup', onUp)
     el.addEventListener('pointercancel', onUp)
 
+    // Auto-advance one photo every AUTO_ADVANCE_MS. Any touch, drag or wheel
+    // on the strip restarts the countdown, so it never moves out from under
+    // someone browsing it. A hidden tab skips its turn. Looping past the last
+    // photo is handled by recentre, the same as a manual scroll.
+    let autoTimer: ReturnType<typeof setTimeout> | undefined
+    const scheduleAdvance = () => {
+      clearTimeout(autoTimer)
+      autoTimer = setTimeout(advance, AUTO_ADVANCE_MS)
+    }
+    const advance = () => {
+      if (!dragging && !document.hidden) {
+        const next = Math.min(nearest(el.scrollLeft) + 1, 3 * n - 1)
+        el.scrollTo({ left: slideLeft(next), behavior: 'smooth' })
+      }
+      scheduleAdvance()
+    }
+    scheduleAdvance()
+    el.addEventListener('pointerdown', scheduleAdvance)
+    el.addEventListener('touchstart', scheduleAdvance, { passive: true })
+    el.addEventListener('wheel', scheduleAdvance, { passive: true })
+
     return () => {
+      clearTimeout(autoTimer)
+      el.removeEventListener('pointerdown', scheduleAdvance)
+      el.removeEventListener('touchstart', scheduleAdvance)
+      el.removeEventListener('wheel', scheduleAdvance)
       clearTimeout(timer)
       if (supportsScrollEnd) el.removeEventListener('scrollend', recentre)
       else el.removeEventListener('scroll', onScroll)
