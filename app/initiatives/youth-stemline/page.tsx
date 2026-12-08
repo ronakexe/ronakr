@@ -1,11 +1,23 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import teamPhoto from '../youth stemline/people-newspapers-team.webp'
+import sketchLesson from '../youth stemline/workshops/sketch-lesson.jpg'
+import cloudInAJar from '../youth stemline/workshops/cloud-in-a-jar.jpg'
+import worksheetHelp from '../youth stemline/workshops/worksheet-help.jpg'
+import airplanesReading from '../youth stemline/workshops/airplanes-reading.jpg'
+import PhotoCarousel, { type Slide } from './PhotoCarousel'
 
 const BG = 'var(--bg)'
+
+const PHOTOS: Slide[] = [
+  { src: teamPhoto, alt: 'Ronak and three Youth Stemline teammates smiling in a library' },
+  { src: sketchLesson, alt: 'Ronak leading a TomorrowMakers lesson on sketching a prototype, with kids around a table' },
+  { src: cloudInAJar, alt: 'Ronak helping kids with a cloud-in-a-jar experiment' },
+  { src: worksheetHelp, alt: 'Ronak going over a worksheet with two kids' },
+  { src: airplanesReading, alt: 'Ronak reading an article about how airplanes fly with a student' },
+]
 
 const COVERAGE = [
   {
@@ -325,13 +337,10 @@ export default function YouthStemlinePage() {
           </ul>
           </Reveal>
 
-          {/* Desktop only: team photo in a fixed box under the links. */}
-          <Image
-            src={teamPhoto}
-            alt="Ronak and three Youth Stemline teammates smiling in a library"
-            sizes="450px"
-            className="mt-10 hidden aspect-[45/29] w-full max-w-[450px] object-cover md:block"
-          />
+          {/* Desktop only: looping photo carousel in a fixed box under the links. */}
+          <div className="mt-10 hidden aspect-[45/29] w-full max-w-[450px] md:block">
+            <PhotoCarousel slides={PHOTOS} />
+          </div>
         </section>
         </div>
       </div>
