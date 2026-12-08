@@ -7,6 +7,13 @@ export type Slide = { src: StaticImageData; alt: string }
 
 const GAP = 8 // px between slides, so each one's rounded corners show while scrolling
 
+// Near the left and right ends the photos bend away in 3D, as if the strip
+// wraps around a cylinder. Flat while a photo's centre is within the middle
+// FLAT_ZONE of the box, then turning up to MAX_TURN as it reaches the edge.
+const FLAT_ZONE = 0.35 // fraction of the half-width that stays flat
+const MAX_TURN = 55 // degrees
+const PERSPECTIVE = 700 // px
+
 // Horizontally scrollable strip that loops forever. Photos keep their own
 // proportions at the strip's full height, so the next one may peek in beside
 // the current one. The slides are rendered three times over; whenever
@@ -32,11 +39,36 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
       }
       return best
     }
+    // Bend each slide by how far its centre sits from the box's centre.
+    let frame = 0
+    const curve = () => {
+      frame = 0
+      const half = el.clientWidth / 2
+      const mid = el.scrollLeft + half
+      for (let i = 0; i < el.children.length; i++) {
+        const slide = el.children[i] as HTMLElement
+        const d = (slide.offsetLeft - (el.children[0] as HTMLElement).offsetLeft + slide.offsetWidth / 2 - mid) / half
+        const t = Math.min(Math.max((Math.abs(d) - FLAT_ZONE) / (1 - FLAT_ZONE), 0), 1)
+        if (t === 0) {
+          slide.style.transform = ''
+          continue
+        }
+        // Pivot on the side facing the centre, so the outer side recedes.
+        slide.style.transformOrigin = d > 0 ? 'left center' : 'right center'
+        slide.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(d > 0 ? 1 : -1) * MAX_TURN * t}deg)`
+      }
+    }
+    const requestCurve = () => {
+      if (!frame) frame = requestAnimationFrame(curve)
+    }
+    el.addEventListener('scroll', requestCurve, { passive: true })
+
     const jumpTo = (left: number) => {
       // Snapping would fight an instant jump, so it's off for that one frame.
       el.style.scrollSnapType = 'none'
       el.scrollLeft = left
       el.style.scrollSnapType = ''
+      curve()
     }
 
     // Start on the first slide of the middle copy.
@@ -101,6 +133,8 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     el.addEventListener('pointercancel', onUp)
 
     return () => {
+      cancelAnimationFrame(frame)
+      el.removeEventListener('scroll', requestCurve)
       clearTimeout(timer)
       if (supportsScrollEnd) el.removeEventListener('scrollend', recentre)
       else el.removeEventListener('scroll', onScroll)
