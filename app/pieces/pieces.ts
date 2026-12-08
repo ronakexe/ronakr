@@ -8,7 +8,6 @@ import googleCloud from './piece-assets/google cloud/google-cloud-icon.svg'
 import youthStemlineIcon from '../initiatives/youth stemline/icon.svg'
 import youthStemlineIconDark from '../initiatives/youth stemline/icon-dark.svg'
 import superDaisyIcon from '../initiatives/Daisy/icon.svg'
-import superDaisyIconDark from '../initiatives/Daisy/icon-dark.svg'
 
 export type Piece = {
   title: string
@@ -99,7 +98,7 @@ export const finds: Piece[] = [
 ]
 
 export const initiatives: Piece[] = [
-  { title: 'Super Daisy', image: superDaisyIcon, imageDark: superDaisyIconDark, date: 'May 2026 - now' },
+  { title: 'Super Daisy', image: superDaisyIcon, date: 'May 2026 - now' },
   {
     title: 'Youth Stemline',
     image: youthStemlineIconDark,
