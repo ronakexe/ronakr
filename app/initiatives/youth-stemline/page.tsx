@@ -317,10 +317,18 @@ export default function YouthStemlinePage() {
               </li>
             ))}
           </ul>
+          {/* Below lg there's no room beside the list, so the photo sits under
+              it and fades in with the rest of the section. */}
+          <Image
+            src={teamPhoto}
+            alt="Ronak and three Youth Stemline teammates smiling in a library"
+            sizes="(max-width: 767px) 100vw, 400px"
+            className="mt-4 h-auto w-full lg:hidden"
+          />
           </Reveal>
           </div>
 
-          {/* Wide screens only (lg+), as tall as the coverage column beside it */}
+          {/* Wide screens (lg+): beside the list, as tall as the coverage column */}
           <Image
             src={teamPhoto}
             alt="Ronak and three Youth Stemline teammates smiling in a library"
