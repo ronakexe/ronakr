@@ -32,13 +32,15 @@ function ExternalIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth="2"
       strokeLinecap="square"
       strokeLinejoin="miter"
     >
       <path d="M10 4H4v16h16v-6" />
       <path d="M14 4h6v6" />
-      <path d="M20 4l-9 9" />
+      {/* Flat end tucked under the arrowhead's mitred corner — a square cap
+          here would poke out past the tip diagonally. */}
+      <path d="M20 4l-9 9" strokeLinecap="butt" />
     </svg>
   )
 }
