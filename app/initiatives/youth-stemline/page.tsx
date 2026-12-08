@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import teamPhoto from '../youth stemline/people-newspapers-team.webp'
 
@@ -20,9 +21,10 @@ const COVERAGE = [
     href: 'https://hockadayfourcast.org/26118/community/people/hidden-school-gems-the-publications-of-emporio-and-youth-stemline/',
   },
   {
-    // Print-only article, so this opens a photo of the clipping.
+    // Print-only article, so it gets its own page with the scan and transcript.
     label: 'The Greenhill Evergreen',
-    href: '/coverage/greenhill-evergreen.jpg',
+    href: '/initiatives/youth-stemline/evergreen',
+    internal: true,
   },
 ]
 
@@ -311,16 +313,26 @@ export default function YouthStemlinePage() {
           <ul className="list-none" style={{ margin: 0, padding: 0, paddingTop: '16px', color: 'var(--text)' }}>
             {COVERAGE.map((item) => (
               <li key={item.href}>
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-baseline gap-1 py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
-                  style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
-                >
-                  {item.label}
-                  <ExternalIcon />
-                </a>
+                {'internal' in item ? (
+                  <Link
+                    href={item.href}
+                    className="flex items-baseline gap-1 py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
+                    style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-baseline gap-1 py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
+                    style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
+                  >
+                    {item.label}
+                    <ExternalIcon />
+                  </a>
+                )}
               </li>
             ))}
           </ul>
