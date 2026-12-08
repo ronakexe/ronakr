@@ -1,9 +1,25 @@
 const BG = 'var(--bg)'
 
+const COVERAGE = [
+  {
+    label: 'Preston Hollow Advocate',
+    href: 'https://prestonhollow.advocatemag.com/2026/09/03/stemline-hockaday-students/',
+  },
+  {
+    label: 'People Newspapers',
+    href: 'https://www.peoplenewspapers.com/schools/2026/11/hockaday-greenhill-students-take-stem-from-classroom-to-community/',
+  },
+  {
+    label: 'The Hockaday Fourcast',
+    href: 'https://hockadayfourcast.org/26118/community/people/hidden-school-gems-the-publications-of-emporio-and-youth-stemline/',
+  },
+]
+
 export default function YouthStemlinePage() {
   return (
     <main className="relative w-full" style={{ minHeight: '100vh', background: BG }}>
       <div className="relative mx-auto" style={{ maxWidth: 1512, minHeight: '100vh' }}>
+        <div className="md:grid md:grid-cols-2">
         {/* Text column — capped at 1.5x the pieces-page synopsis width (338px * 1.5 = 507px, plus 40px side padding) */}
         <div className="md:max-w-[587px]">
           <div className="flex items-center gap-3 px-5 md:px-10" style={{ paddingTop: '56px' }}>
@@ -121,6 +137,33 @@ export default function YouthStemlinePage() {
             Together, we hope to use these initiatives to build curiosity in kids by making
             STEM pressure free and accessible.
           </p>
+        </div>
+
+        {/* Coverage — top of the right half on desktop, after the overview on mobile */}
+        <section className="px-5 md:px-10 pt-12 md:pt-[56px] pb-16">
+          <h2
+            className="text-[18px]"
+            style={{ fontFamily: 'var(--font-garamond)', fontWeight: 700, color: 'var(--text)', margin: 0 }}
+          >
+            Coverage
+          </h2>
+          {/* Same row style as the Initiatives / Pieces lists on the home page */}
+          <ul className="list-none" style={{ margin: 0, padding: 0, paddingTop: '16px', color: 'var(--text)' }}>
+            {COVERAGE.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
+                  style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
         </div>
       </div>
     </main>
