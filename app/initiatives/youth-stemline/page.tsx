@@ -1,6 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
+import teamPhoto from '../youth stemline/people-newspapers-team.webp'
 
 const BG = 'var(--bg)'
 
@@ -167,8 +169,10 @@ export default function YouthStemlinePage() {
     <main className="relative w-full" style={{ minHeight: '100vh', background: BG }}>
       <div className="relative mx-auto" style={{ maxWidth: 1512, minHeight: '100vh' }}>
         <div className="md:grid md:grid-cols-2">
-        {/* Text column — capped at 1.5x the pieces-page synopsis width (338px * 1.5 = 507px, plus 40px side padding) */}
-        <div className="md:max-w-[587px]">
+        {/* Title + tagline span the full width so the two sections below share a
+            starting row. Text is capped at 1.5x the pieces-page synopsis width
+            (338px * 1.5 = 507px, plus 40px side padding). */}
+        <div className="md:col-span-2 md:max-w-[587px]">
           <div className="flex items-center gap-3 px-5 md:px-10" style={{ paddingTop: '56px' }}>
             <h1
               className="text-[32px] md:text-[40px] leading-none"
@@ -201,6 +205,9 @@ export default function YouthStemlinePage() {
           >
             A youth-led STEM publication hosting workshops across the Dallas area.
           </p>
+        </div>
+
+        <div className="md:max-w-[587px]">
 
           <div className="px-5 md:px-10" style={{ paddingTop: '48px' }}>
             <SectionHeader open={stage === 1} onOpen={() => jump(1)}>
@@ -274,7 +281,8 @@ export default function YouthStemlinePage() {
         </div>
 
         {/* Media coverage — top of the right half on desktop, after the overview on mobile */}
-        <section className="px-5 md:px-10 pt-12 md:pt-[56px] pb-16">
+        <section className="px-5 md:px-10 pt-12 pb-16 md:flex md:items-start md:gap-10">
+          <div className="md:shrink-0">
           <SectionHeader open={stage === 2} onOpen={() => jump(2)}>
             Media coverage
           </SectionHeader>
@@ -297,6 +305,15 @@ export default function YouthStemlinePage() {
             ))}
           </ul>
           </Reveal>
+          </div>
+
+          {/* Wide screens only (lg+): fills the space beside the coverage list; on narrower layouts it would shrink to a thumbnail */}
+          <Image
+            src={teamPhoto}
+            alt="Ronak and three Youth Stemline teammates smiling in a library"
+            sizes="360px"
+            className="hidden h-auto lg:block lg:min-w-0 lg:max-w-[360px] lg:flex-1"
+          />
         </section>
         </div>
       </div>
