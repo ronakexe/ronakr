@@ -21,7 +21,7 @@ const COVERAGE = [
   },
 ]
 
-// Box-with-arrow mark for links that leave the site.
+// Box-with-arrow mark for links that leave the site — square corners and caps.
 function ExternalIcon() {
   return (
     <svg
@@ -33,10 +33,10 @@ function ExternalIcon() {
       fill="none"
       stroke="currentColor"
       strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
     >
-      <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      <path d="M10 4H4v16h16v-6" />
       <path d="M14 4h6v6" />
       <path d="M20 4l-9 9" />
     </svg>
