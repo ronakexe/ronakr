@@ -7,11 +7,13 @@ export type Slide = { src: StaticImageData; alt: string }
 
 const GAP = 8 // px between slides, so each one's rounded corners show while scrolling
 
-// Horizontally scrollable strip that loops forever. The slides are rendered
-// three times over; whenever scrolling settles in the first or last copy, the
-// scroll position jumps by one copy's width to the matching slide in the
-// middle copy. That jump lands on an identical picture, so it can't be seen.
-// Mouse users can also drag it, since a plain wheel only scrolls vertically.
+// Horizontally scrollable strip that loops forever. Photos keep their own
+// proportions at the strip's full height, so the next one may peek in beside
+// the current one. The slides are rendered three times over; whenever
+// scrolling settles in the first or last copy, the scroll position jumps by
+// one copy's width to the same spot in the middle copy. That jump lands on an
+// identical picture, so it can't be seen. Mouse users can also drag it, since
+// a plain wheel only scrolls vertically.
 export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const n = slides.length
@@ -20,7 +22,16 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     const el = ref.current
     if (!el) return
 
-    const step = () => el.clientWidth + GAP
+    const slideLeft = (i: number) =>
+      (el.children[i] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+    const copyWidth = () => slideLeft(n)
+    const nearest = (left: number) => {
+      let best = 0
+      for (let i = 1; i < 3 * n; i++) {
+        if (Math.abs(slideLeft(i) - left) < Math.abs(slideLeft(best) - left)) best = i
+      }
+      return best
+    }
     const jumpTo = (left: number) => {
       // Snapping would fight an instant jump, so it's off for that one frame.
       el.style.scrollSnapType = 'none'
@@ -29,7 +40,7 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     }
 
     // Start on the first slide of the middle copy.
-    jumpTo(n * step())
+    jumpTo(copyWidth())
 
     // Set by the mouse-drag handlers below. Each scrollLeft write during a
     // drag fires its own scrollend, so looping waits until the drag lets go.
@@ -37,9 +48,8 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
 
     const recentre = () => {
       if (dragging) return
-      const i = Math.round(el.scrollLeft / step())
-      if (i < n) jumpTo((i + n) * step())
-      else if (i >= 2 * n) jumpTo((i - n) * step())
+      if (el.scrollLeft < copyWidth() - 1) jumpTo(el.scrollLeft + copyWidth())
+      else if (el.scrollLeft >= 2 * copyWidth() - 1) jumpTo(el.scrollLeft - copyWidth())
     }
 
     // `scrollend` where the browser has it; otherwise wait for scrolling to pause.
@@ -54,8 +64,7 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
 
     // Keep the current slide in place if the box is resized.
     const observer = new ResizeObserver(() => {
-      const i = Math.round(el.scrollLeft / step())
-      jumpTo(i * step())
+      jumpTo(slideLeft(nearest(el.scrollLeft)))
     })
     observer.observe(el)
 
@@ -81,9 +90,9 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
       el.style.cursor = ''
       // Settle on whichever slide is nearest, then loop if needed.
       const moved = startX - e.clientX
-      const base = Math.round(startLeft / step())
+      const base = nearest(startLeft)
       const target = Math.abs(moved) > el.clientWidth * 0.15 ? base + Math.sign(moved) : base
-      el.scrollTo({ left: target * step(), behavior: 'smooth' })
+      el.scrollTo({ left: slideLeft(Math.min(Math.max(target, 0), 3 * n - 1)), behavior: 'smooth' })
       el.style.scrollSnapType = ''
     }
     el.addEventListener('pointerdown', onDown)
@@ -116,14 +125,13 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
       {looped.map((slide, i) => {
         const isCopy = i < n || i >= 2 * n
         return (
-          <div key={i} className="relative h-full w-full shrink-0 snap-start" aria-hidden={isCopy || undefined}>
+          <div key={i} className="h-full shrink-0 snap-start" aria-hidden={isCopy || undefined}>
             <Image
               src={slide.src}
               alt={isCopy ? '' : slide.alt}
-              fill
-              sizes="450px"
+              sizes="400px"
               draggable={false}
-              className="select-none rounded-[12px] object-cover"
+              className="block h-full w-auto max-w-none select-none rounded-[12px]"
             />
           </div>
         )
