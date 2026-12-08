@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
 export type Slide = { src: StaticImageData; alt: string }
 
 const GAP = 8 // px between slides
-const AUTO_ADVANCE_MS = 10_000 // moves on to the next photo after this long untouched
+const AUTO_ADVANCE_MS = 5_000 // moves on to the next photo this often, until the visitor takes over
 
 // Horizontally scrollable strip that loops forever. Photos keep their own
 // proportions at the strip's full height, so the next one may peek in beside
@@ -63,9 +63,12 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     if (supportsScrollEnd) el.addEventListener('scrollend', recentre)
     else el.addEventListener('scroll', onScroll, { passive: true })
 
-    // Keep the current slide in place if the box is resized.
+    // Keep the current slide in place if the box is resized. This also runs
+    // when a carousel that started out hidden (zero width) first appears, so
+    // it gets moved into the middle copy and can scroll either way.
     const observer = new ResizeObserver(() => {
       jumpTo(slideLeft(nearest(el.scrollLeft)))
+      recentre()
     })
     observer.observe(el)
 
@@ -101,32 +104,54 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     el.addEventListener('pointerup', onUp)
     el.addEventListener('pointercancel', onUp)
 
-    // Auto-advance one photo every AUTO_ADVANCE_MS. Any touch, drag or wheel
-    // on the strip restarts the countdown, so it never moves out from under
-    // someone browsing it. A hidden tab skips its turn. Looping past the last
-    // photo is handled by recentre, the same as a manual scroll.
+    // Auto-advance one photo every AUTO_ADVANCE_MS, until the visitor scrolls
+    // the strip themselves: after that it never moves on its own again. Only
+    // sideways input counts, so scrolling the page past it doesn't stop it.
+    // A hidden tab skips its turn. Looping past the last photo is handled by
+    // recentre, the same as a manual scroll.
     let autoTimer: ReturnType<typeof setTimeout> | undefined
-    const scheduleAdvance = () => {
-      clearTimeout(autoTimer)
-      autoTimer = setTimeout(advance, AUTO_ADVANCE_MS)
-    }
+    let autoStopped = false
     const advance = () => {
+      if (autoStopped) return
       if (!dragging && !document.hidden) {
         const next = Math.min(nearest(el.scrollLeft) + 1, 3 * n - 1)
         el.scrollTo({ left: slideLeft(next), behavior: 'smooth' })
       }
-      scheduleAdvance()
+      autoTimer = setTimeout(advance, AUTO_ADVANCE_MS)
     }
-    scheduleAdvance()
-    el.addEventListener('pointerdown', scheduleAdvance)
-    el.addEventListener('touchstart', scheduleAdvance, { passive: true })
-    el.addEventListener('wheel', scheduleAdvance, { passive: true })
+    autoTimer = setTimeout(advance, AUTO_ADVANCE_MS)
+    const stopAuto = () => {
+      autoStopped = true
+      clearTimeout(autoTimer)
+    }
+    const onMouseDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button === 0) stopAuto()
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.shiftKey && e.deltaY !== 0)) stopAuto()
+    }
+    let touchX = 0
+    let touchY = 0
+    const onTouchStart = (e: TouchEvent) => {
+      touchX = e.touches[0].clientX
+      touchY = e.touches[0].clientY
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      const dx = Math.abs(e.touches[0].clientX - touchX)
+      const dy = Math.abs(e.touches[0].clientY - touchY)
+      if (dx > 8 && dx > dy) stopAuto()
+    }
+    el.addEventListener('pointerdown', onMouseDown)
+    el.addEventListener('wheel', onWheel, { passive: true })
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: true })
 
     return () => {
       clearTimeout(autoTimer)
-      el.removeEventListener('pointerdown', scheduleAdvance)
-      el.removeEventListener('touchstart', scheduleAdvance)
-      el.removeEventListener('wheel', scheduleAdvance)
+      el.removeEventListener('pointerdown', onMouseDown)
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
       clearTimeout(timer)
       if (supportsScrollEnd) el.removeEventListener('scrollend', recentre)
       else el.removeEventListener('scroll', onScroll)

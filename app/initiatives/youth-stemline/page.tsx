@@ -335,6 +335,10 @@ export default function YouthStemlinePage() {
               </li>
             ))}
           </ul>
+          {/* Mobile and tablet: the same carousel, under the links, opening with the section. */}
+          <div className="mt-6 aspect-[45/29] w-full md:hidden">
+            <PhotoCarousel slides={PHOTOS} />
+          </div>
           </Reveal>
 
           {/* Desktop only: looping photo carousel in a fixed box under the links. */}
