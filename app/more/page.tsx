@@ -16,11 +16,14 @@ export default function MorePage() {
     <>
       <LockScroll />
       <p
-        className="fixed inset-0 flex items-center justify-center px-8 text-center text-[18px]"
+        className="fixed inset-0 flex items-center justify-center px-8 text-center text-[clamp(14px,4.5vw,18px)]"
         style={{ fontFamily: 'var(--font-garamond)', color: 'var(--text)', pointerEvents: 'none' }}
       >
-        <span style={{ pointerEvents: 'auto' }}>
-          <strong style={{ fontWeight: 700 }}>ronakramnani.com/ </strong>
+        {/* "flashcards" is what's centred; the domain hangs off its left edge. */}
+        <span className="relative" style={{ pointerEvents: 'auto' }}>
+          <strong className="absolute right-full whitespace-nowrap" style={{ fontWeight: 700 }}>
+            ronakramnani.com/
+          </strong>
           <Link href="/flashcards" className="underline underline-offset-2" style={{ color: 'var(--text)' }}>
             flashcards
           </Link>

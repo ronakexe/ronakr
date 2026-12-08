@@ -49,14 +49,6 @@ function useTripleTapHold(onTrigger: () => void) {
 
 const LABELS = ['initiatives', 'pieces'] as const
 
-// Which section label a route belongs to — null on the home page, where
-// both still show since the index lists every section at once.
-function activeSection(pathname: string) {
-  if (pathname.startsWith('/initiatives')) return 'initiatives'
-  if (pathname.startsWith('/pieces')) return 'pieces'
-  return null
-}
-
 // Rendered once in the root layout and never unmounted — PageShell's
 // padding-top (not this component's own) moves the whole block between a
 // vertically-centered (home) and top-docked (everywhere else) position via
@@ -65,9 +57,11 @@ export default function SiteChrome() {
   const pathname = usePathname()
   const router = useRouter()
   const cloverGesture = useTripleTapHold(() => router.push('/more'))
-  const active = activeSection(pathname)
   // /more shows only the name and clover, in exactly their home-page spots.
   const isMore = pathname === '/more'
+  // Section labels only belong on the home index. Elsewhere they're hidden
+  // but keep their space, so the header block doesn't jump on navigation.
+  const hideLabels = pathname !== '/'
   // The home page keeps its wider mobile gutter; entry pages sit tighter so
   // the header lines up with their body text.
   const sidePadding = pathname === '/' || isMore ? 'px-8' : 'px-5 md:px-8'
@@ -94,24 +88,18 @@ export default function SiteChrome() {
       {/* Switches at the custom `home` breakpoint alongside the grid on the
           home page — see app/page.tsx for why it isn't `md`. */}
       <nav
-        className={`mt-4 hidden grid-cols-3 gap-x-12 home:grid ${isMore ? 'invisible' : ''}`}
-        aria-hidden={isMore || undefined}
+        className={`mt-4 hidden grid-cols-3 gap-x-12 home:grid ${hideLabels ? 'invisible' : ''}`}
+        aria-hidden={hideLabels || undefined}
       >
-        {LABELS.map((label) =>
-          active !== null && active !== label ? (
-            // Empty grid cell keeps the remaining label's column aligned
-            // with its position on the home page instead of shifting left.
-            <span key={label} aria-hidden />
-          ) : (
-            <Link
-              key={label}
-              href="/"
-              className="section-label text-[13px] transition-opacity hover:opacity-60 md:text-[14px]"
-            >
-              {label}
-            </Link>
-          ),
-        )}
+        {LABELS.map((label) => (
+          <Link
+            key={label}
+            href="/"
+            className="section-label text-[13px] transition-opacity hover:opacity-60 md:text-[14px]"
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
     </header>
   )
