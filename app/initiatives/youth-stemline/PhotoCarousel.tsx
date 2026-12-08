@@ -1,18 +1,23 @@
 'use client'
 
-import Image, { type StaticImageData } from 'next/image'
+import { getImageProps, type StaticImageData } from 'next/image'
 import { useEffect, useRef } from 'react'
 
 export type Slide = { src: StaticImageData; alt: string }
 
 const GAP = 8 // px between slides, so each one's rounded corners show while scrolling
 
-// Near the left and right ends the photos bend away in 3D, as if the strip
-// wraps around a cylinder. Flat while a photo's centre is within the middle
-// FLAT_ZONE of the box, then turning up to MAX_TURN as it reaches the edge.
-const FLAT_ZONE = 0.35 // fraction of the half-width that stays flat
-const MAX_TURN = 55 // degrees
-const PERSPECTIVE = 700 // px
+// Near the left and right ends the strip bends away as if wrapped around a
+// drum. To get a smooth curve rather than whole photos hinging like flat
+// panels, each photo is drawn as STRIPS thin vertical slices, and every slice
+// is placed on the curve by itself. The middle FLAT_ZONE of the box stays
+// flat; past that, slices follow a circle of radius RADIUS, foreshortened by
+// a PERSPECTIVE camera.
+const STRIPS = 24
+const FLAT_ZONE = 0.3 // fraction of the half-width that stays flat
+const RADIUS = 120 // px — smaller bends harder
+const PERSPECTIVE = 600 // px
+const MAX_ANGLE = Math.PI / 2 - 0.03 // slices past the side of the drum stay squeezed there
 
 // Horizontally scrollable strip that loops forever. Photos keep their own
 // proportions at the strip's full height, so the next one may peek in beside
@@ -39,23 +44,42 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
       }
       return best
     }
-    // Bend each slide by how far its centre sits from the box's centre.
+    // Place every slice on the drum. A slice at distance x from the box's
+    // centre stays put inside the flat zone; beyond it, the leftover distance
+    // is wrapped around the circle (angle = arc / radius), then projected:
+    // it slides toward the middle, narrows by cos(angle) and shrinks with depth.
     let frame = 0
     const curve = () => {
       frame = 0
       const half = el.clientWidth / 2
+      const flat = half * FLAT_ZONE
       const mid = el.scrollLeft + half
+      const base = (el.children[0] as HTMLElement).offsetLeft
       for (let i = 0; i < el.children.length; i++) {
         const slide = el.children[i] as HTMLElement
-        const d = (slide.offsetLeft - (el.children[0] as HTMLElement).offsetLeft + slide.offsetWidth / 2 - mid) / half
-        const t = Math.min(Math.max((Math.abs(d) - FLAT_ZONE) / (1 - FLAT_ZONE), 0), 1)
-        if (t === 0) {
-          slide.style.transform = ''
+        const sliceW = slide.offsetWidth / STRIPS
+        const left = slide.offsetLeft - base
+        // Slides wholly inside the flat zone need no per-slice work.
+        if (left - mid >= -flat && left + slide.offsetWidth - mid <= flat) {
+          for (const slice of slide.children) (slice as HTMLElement).style.transform = ''
           continue
         }
-        // Pivot on the side facing the centre, so the outer side recedes.
-        slide.style.transformOrigin = d > 0 ? 'left center' : 'right center'
-        slide.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(d > 0 ? 1 : -1) * MAX_TURN * t}deg)`
+        for (let j = 0; j < STRIPS; j++) {
+          const slice = slide.children[j] as HTMLElement
+          const x = left + (j + 0.5) * sliceW - mid
+          const arc = Math.abs(x) - flat
+          if (arc <= 0) {
+            slice.style.transform = ''
+            continue
+          }
+          const angle = Math.min(arc / RADIUS, MAX_ANGLE)
+          const depth = RADIUS * (1 - Math.cos(angle)) // how far back it sits
+          const k = PERSPECTIVE / (PERSPECTIVE + depth)
+          const projected = Math.sign(x) * (flat + RADIUS * Math.sin(angle)) * k
+          // Slightly over 1 so neighbouring slices overlap instead of showing seams.
+          const sx = Math.cos(angle) * k * 1.04
+          slice.style.transform = `translateX(${projected - x}px) scale(${sx}, ${k})`
+        }
       }
     }
     const requestCurve = () => {
@@ -158,15 +182,33 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     >
       {looped.map((slide, i) => {
         const isCopy = i < n || i >= 2 * n
+        const { width, height } = slide.src
+        // Optimised URL for a ~600px-wide display (Next serves a 2x version).
+        const url = getImageProps({ src: slide.src, alt: '', width: 600, height: Math.round((600 * height) / width) }).props.src
         return (
-          <div key={i} className="h-full shrink-0 snap-start" aria-hidden={isCopy || undefined}>
-            <Image
-              src={slide.src}
-              alt={isCopy ? '' : slide.alt}
-              sizes="400px"
-              draggable={false}
-              className="block h-full w-auto max-w-none select-none rounded-[12px]"
-            />
+          <div
+            key={i}
+            role={isCopy ? undefined : 'img'}
+            aria-label={isCopy ? undefined : slide.alt}
+            aria-hidden={isCopy || undefined}
+            className="relative h-full shrink-0 snap-start select-none"
+            style={{ aspectRatio: `${width} / ${height}` }}
+          >
+            {Array.from({ length: STRIPS }, (_, j) => (
+              <div
+                key={j}
+                className="absolute top-0 h-full"
+                style={{
+                  left: `${(j * 100) / STRIPS}%`,
+                  width: `${100 / STRIPS}%`,
+                  backgroundImage: `url(${url})`,
+                  backgroundSize: `${STRIPS * 100}% 100%`,
+                  backgroundPosition: `${(j * 100) / (STRIPS - 1)}% 0`,
+                  // Round only the photo's outer corners, matching the visit button.
+                  borderRadius: j === 0 ? '12px 0 0 12px' : j === STRIPS - 1 ? '0 12px 12px 0' : undefined,
+                }}
+              />
+            ))}
           </div>
         )
       })}
