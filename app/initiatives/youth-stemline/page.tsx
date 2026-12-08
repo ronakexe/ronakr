@@ -165,6 +165,19 @@ function SectionHeader({ open, onOpen, children }: { open: boolean; onOpen: () =
 export default function YouthStemlinePage() {
   const [stage, jump] = useMobileStages()
 
+  // The photo is sized to the coverage column's height (header + links), so
+  // the two sit as one block. CSS can't derive the image's width from a
+  // stretched height, so the column is measured instead.
+  const coverageRef = useRef<HTMLDivElement>(null)
+  const [coverageHeight, setCoverageHeight] = useState<number>()
+  useEffect(() => {
+    const el = coverageRef.current
+    if (!el) return
+    const observer = new ResizeObserver(() => setCoverageHeight(el.getBoundingClientRect().height))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <main className="relative w-full" style={{ minHeight: '100vh', background: BG }}>
       <div className="relative mx-auto" style={{ maxWidth: 1512, minHeight: '100vh' }}>
@@ -282,7 +295,7 @@ export default function YouthStemlinePage() {
 
         {/* Media coverage — top of the right half on desktop, after the overview on mobile */}
         <section className="px-5 md:px-10 pt-12 pb-16 md:flex md:items-start md:gap-10">
-          <div className="md:shrink-0">
+          <div ref={coverageRef} className="md:shrink-0">
           <SectionHeader open={stage === 2} onOpen={() => jump(2)}>
             Media coverage
           </SectionHeader>
@@ -307,12 +320,13 @@ export default function YouthStemlinePage() {
           </Reveal>
           </div>
 
-          {/* Wide screens only (lg+): fills the space beside the coverage list; on narrower layouts it would shrink to a thumbnail */}
+          {/* Wide screens only (lg+), as tall as the coverage column beside it */}
           <Image
             src={teamPhoto}
             alt="Ronak and three Youth Stemline teammates smiling in a library"
-            sizes="360px"
-            className="hidden h-auto lg:block lg:min-w-0 lg:max-w-[360px] lg:flex-1"
+            sizes="400px"
+            className="hidden w-auto lg:block"
+            style={{ height: coverageHeight, visibility: coverageHeight ? 'visible' : 'hidden' }}
           />
         </section>
         </div>
