@@ -6,12 +6,39 @@ export default function YouthStemlinePage() {
       <div className="relative mx-auto" style={{ maxWidth: 1512, minHeight: '100vh' }}>
         {/* Text column — capped at 1.5x the pieces-page synopsis width (338px * 1.5 = 507px, plus 40px side padding) */}
         <div className="md:max-w-[587px]">
-          <h1
-            className="text-[32px] md:text-[40px] leading-none px-5 md:px-10"
-            style={{ fontFamily: "'Redaction 20', var(--font-dm-sans), sans-serif", letterSpacing: '-0.02em', margin: 0, paddingTop: '56px' }}
-          >
-            Youth Stemline
-          </h1>
+          <div className="flex items-center gap-3 px-5 md:px-10" style={{ paddingTop: '56px' }}>
+            <h1
+              className="text-[32px] md:text-[40px] leading-none"
+              style={{ fontFamily: "'Redaction 20', var(--font-dm-sans), sans-serif", letterSpacing: '-0.02em', margin: 0 }}
+            >
+              Youth Stemline
+            </h1>
+            <a
+              href="https://youthstemline.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-baseline gap-1 rounded-[1px] text-[18px] leading-none px-1 pt-0.5 pb-1 no-underline bg-[var(--text)] text-[var(--bg)] hover:underline focus-visible:underline"
+              style={{ fontFamily: 'var(--font-garamond)', fontWeight: 400 }}
+            >
+              visit
+              <svg
+                aria-hidden="true"
+                className="translate-y-[0.75px]"
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+                <path d="M14 4h6v6" />
+                <path d="M20 4l-9 9" />
+              </svg>
+            </a>
+          </div>
 
           <p
             className="text-[18px] px-5 md:px-10"
