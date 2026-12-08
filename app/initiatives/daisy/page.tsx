@@ -61,7 +61,7 @@ export default function DaisyPage() {
               paddingTop: '16px',
             }}
           >
-            The simplest &amp; best way to chat with LLM&apos;s locally
+            The simplest &amp; best way to chat with LLM&apos;s locally.
           </p>
         </div>
       </div>
