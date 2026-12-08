@@ -1,8 +1,51 @@
 'use client'
 
+import { useRef } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import CloverIcon from '@/components/CloverIcon'
+
+// Secret gesture on the clover: tap, tap, then press and hold on the third
+// tap to open /more.
+const TAP_MAX_MS = 300 // longer than this and a press isn't a "tap"
+const TAP_GAP_MS = 400 // max pause between one tap's release and the next press
+const HOLD_MS = 600 // how long the third press must be held
+
+function useTripleTapHold(onTrigger: () => void) {
+  const taps = useRef(0)
+  const lastUp = useRef(0)
+  const downAt = useRef(0)
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  function onPointerDown() {
+    const now = performance.now()
+    if (now - lastUp.current > TAP_GAP_MS) taps.current = 0
+    downAt.current = now
+    if (taps.current === 2) {
+      holdTimer.current = setTimeout(() => {
+        taps.current = 0
+        onTrigger()
+      }, HOLD_MS)
+    }
+  }
+
+  function onPointerEnd() {
+    clearTimeout(holdTimer.current)
+    const now = performance.now()
+    const wasTap = now - downAt.current < TAP_MAX_MS
+    taps.current = wasTap && taps.current < 2 ? taps.current + 1 : 0
+    lastUp.current = now
+  }
+
+  return {
+    onPointerDown,
+    onPointerUp: onPointerEnd,
+    onPointerCancel: onPointerEnd,
+    onPointerLeave: () => clearTimeout(holdTimer.current),
+    // Keep a long press from opening the iOS callout / context menu.
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  }
+}
 
 const LABELS = ['initiatives', 'pieces'] as const
 
@@ -20,10 +63,14 @@ function activeSection(pathname: string) {
 // a plain CSS transition, so it stays put across navigation.
 export default function SiteChrome() {
   const pathname = usePathname()
+  const router = useRouter()
+  const cloverGesture = useTripleTapHold(() => router.push('/more'))
   const active = activeSection(pathname)
+  // /more shows only the name and clover, in exactly their home-page spots.
+  const isMore = pathname === '/more'
   // The home page keeps its wider mobile gutter; entry pages sit tighter so
   // the header lines up with their body text.
-  const sidePadding = pathname === '/' ? 'px-8' : 'px-5 md:px-8'
+  const sidePadding = pathname === '/' || isMore ? 'px-8' : 'px-5 md:px-8'
 
   return (
     <header className={`${sidePadding} home:px-14`}>
@@ -35,12 +82,21 @@ export default function SiteChrome() {
         >
           Ronak Ramnani
         </Link>
-        <CloverIcon width={44} height={42} className="shrink-0" />
+        <span
+          {...cloverGesture}
+          className="shrink-0 select-none"
+          style={{ touchAction: 'manipulation', WebkitTouchCallout: 'none' }}
+        >
+          <CloverIcon width={44} height={42} className="block" />
+        </span>
       </div>
 
       {/* Switches at the custom `home` breakpoint alongside the grid on the
           home page — see app/page.tsx for why it isn't `md`. */}
-      <nav className="mt-4 hidden grid-cols-3 gap-x-12 home:grid">
+      <nav
+        className={`mt-4 hidden grid-cols-3 gap-x-12 home:grid ${isMore ? 'invisible' : ''}`}
+        aria-hidden={isMore || undefined}
+      >
         {LABELS.map((label) =>
           active !== null && active !== label ? (
             // Empty grid cell keeps the remaining label's column aligned

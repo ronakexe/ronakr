@@ -32,7 +32,8 @@ const SLIDE_MS = 420
 // navigation — they apply instantly, and only a route change slides.
 export default function PageShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const isHome = pathname === '/'
+  // /more lays out exactly like home (see app/more/page.tsx).
+  const isHome = pathname === '/' || pathname === '/more'
   const blockRef = useRef<HTMLDivElement>(null)
   const [paddingTop, setPaddingTop] = useState(COMPACT_PADDING_MOBILE)
   const [animate, setAnimate] = useState(false)
