@@ -15,6 +15,28 @@ const COVERAGE = [
   },
 ]
 
+// Box-with-arrow mark for links that leave the site.
+function ExternalIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="shrink-0 translate-y-[0.75px]"
+      width="11"
+      height="11"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      <path d="M14 4h6v6" />
+      <path d="M20 4l-9 9" />
+    </svg>
+  )
+}
+
 export default function YouthStemlinePage() {
   return (
     <main className="relative w-full" style={{ minHeight: '100vh', background: BG }}>
@@ -37,22 +59,7 @@ export default function YouthStemlinePage() {
               style={{ fontFamily: 'var(--font-garamond)', fontWeight: 400 }}
             >
               visit
-              <svg
-                aria-hidden="true"
-                className="translate-y-[0.75px]"
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
-                <path d="M14 4h6v6" />
-                <path d="M20 4l-9 9" />
-              </svg>
+              <ExternalIcon />
             </a>
           </div>
 
@@ -155,10 +162,11 @@ export default function YouthStemlinePage() {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
+                  className="flex items-baseline gap-1 py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
                   style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
                 >
                   {item.label}
+                  <ExternalIcon />
                 </a>
               </li>
             ))}
