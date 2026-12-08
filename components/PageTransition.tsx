@@ -27,7 +27,7 @@ function isEntryPath(path: string) {
 // entry slides in from the right; navigating back reverses it.
 //
 // Desktop: only when leaving an entry, the departing page slides straight
-// down and off the bottom of the screen. SiteChrome's own small downward
+// down and off the bottom of the screen, fading out as it goes. SiteChrome's own small downward
 // shift back to its centered home position is handled separately by
 // PageShell's padding-top transition — the two compose, so the header moves
 // a little while the content underneath it slides away completely. The
@@ -143,7 +143,10 @@ export default function PageTransition({ children }: { children: React.ReactNode
       )
     } else {
       outgoing = ghost.animate(
-        [{ transform: 'translateY(0%)' }, { transform: 'translateY(100%)' }],
+        [
+          { transform: 'translateY(0%)', opacity: 1 },
+          { transform: 'translateY(100%)', opacity: 0 },
+        ],
         { ...opts, easing: EASE_IN },
       )
     }
