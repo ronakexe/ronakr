@@ -19,6 +19,11 @@ const COVERAGE = [
     label: 'The Hockaday Fourcast',
     href: 'https://hockadayfourcast.org/26118/community/people/hidden-school-gems-the-publications-of-emporio-and-youth-stemline/',
   },
+  {
+    // Print-only article, so this opens a photo of the clipping.
+    label: 'The Greenhill Evergreen',
+    href: '/coverage/greenhill-evergreen.jpg',
+  },
 ]
 
 // Box-with-arrow mark for links that leave the site — square corners and caps.
