@@ -21,7 +21,7 @@ export default function MorePage() {
       >
         <span style={{ pointerEvents: 'auto' }}>
           <strong style={{ fontWeight: 700 }}>ronakramnani.com/ </strong>
-          <Link href="/flashcards" className="underline underline-offset-2">
+          <Link href="/flashcards" className="underline underline-offset-2" style={{ color: 'var(--text)' }}>
             flashcards
           </Link>
         </span>
