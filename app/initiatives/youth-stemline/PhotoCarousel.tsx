@@ -5,10 +5,7 @@ import { useEffect, useRef } from 'react'
 
 export type Slide = { src: StaticImageData; alt: string }
 
-const GAP = 8 // px between slides, so each one's rounded corners show while scrolling
-
-// Soft fade at the left and right edges, so photos dissolve rather than being clipped.
-const EDGE_FADE = 'linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent)'
+const GAP = 8 // px between slides
 
 // Horizontally scrollable strip that loops forever. Photos keep their own
 // proportions at the strip's full height, so the next one may peek in beside
@@ -122,8 +119,8 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
       ref={ref}
       role="region"
       aria-label="Workshop photos"
-      className="flex h-full w-full cursor-grab snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{ gap: GAP, maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
+      className="flex h-full w-full cursor-grab rounded-[12px] snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      style={{ gap: GAP }}
     >
       {looped.map((slide, i) => {
         const isCopy = i < n || i >= 2 * n
@@ -134,7 +131,7 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
               alt={isCopy ? '' : slide.alt}
               sizes="400px"
               draggable={false}
-              className="block h-full w-auto max-w-none select-none rounded-[12px]"
+              className="block h-full w-auto max-w-none select-none"
             />
           </div>
         )
