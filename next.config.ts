@@ -14,6 +14,13 @@ if (typeof localStorage !== 'undefined' && typeof localStorage.getItem !== 'func
 }
 
 const nextConfig: NextConfig = {
+  // Flashcards moved from /flashcards-draft; keep old links working.
+  async redirects() {
+    return [
+      { source: '/flashcards-draft', destination: '/flashcards', permanent: true },
+      { source: '/flashcards-draft/:path*', destination: '/flashcards/:path*', permanent: true },
+    ]
+  },
   images: {
     remotePatterns: [
       {

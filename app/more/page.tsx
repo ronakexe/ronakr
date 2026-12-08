@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import Home from '@/app/page'
 import LockScroll from './LockScroll'
 
@@ -14,6 +15,17 @@ export default function MorePage() {
   return (
     <>
       <LockScroll />
+      <p
+        className="fixed inset-0 flex items-center justify-center px-8 text-center text-[18px]"
+        style={{ fontFamily: 'var(--font-garamond)', color: 'var(--text)', pointerEvents: 'none' }}
+      >
+        <span style={{ pointerEvents: 'auto' }}>
+          <strong style={{ fontWeight: 700 }}>ronakramnani.com/ </strong>
+          <Link href="/flashcards" className="underline underline-offset-2">
+            flashcards
+          </Link>
+        </span>
+      </p>
       <div className="invisible" aria-hidden inert>
         <Home />
       </div>

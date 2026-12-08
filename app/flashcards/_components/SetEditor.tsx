@@ -69,7 +69,7 @@ export default function SetEditor({ password, initial }: Props) {
       setError(data.error ?? 'Something went wrong.')
       return
     }
-    router.push(method === 'DELETE' ? '/flashcards-draft' : `/flashcards-draft/${data.id}`)
+    router.push(method === 'DELETE' ? '/flashcards' : `/flashcards/${data.id}`)
     router.refresh()
   }
 

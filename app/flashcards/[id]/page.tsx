@@ -20,10 +20,10 @@ export default async function SetPage({ params }: Props) {
   return (
     <main className={PAGE} style={UI}>
       <div className="flex max-w-[900px] items-baseline justify-between gap-8">
-        <Link href="/flashcards-draft" className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
+        <Link href="/flashcards" className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
           Flashcards
         </Link>
-        <Link href={`/flashcards-draft/${set.id}/edit`} className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
+        <Link href={`/flashcards/${set.id}/edit`} className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
           Edit
         </Link>
       </div>

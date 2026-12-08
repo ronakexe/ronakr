@@ -8,7 +8,7 @@ import { MUTED, PAGE, TEXT_BUTTON, UI } from '../_components/ui'
 export default function NewSetPage() {
   return (
     <main className={PAGE} style={UI}>
-      <Link href="/flashcards-draft" className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
+      <Link href="/flashcards" className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
         Flashcards
       </Link>
       <div className="mt-6">

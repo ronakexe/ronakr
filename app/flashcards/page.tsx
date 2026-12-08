@@ -14,7 +14,7 @@ export default async function FlashcardsHome() {
         <h1 className="text-[32px] md:text-[48px]" style={{ fontWeight: 700 }}>
           Flashcards
         </h1>
-        <Link href="/flashcards-draft/new" className={TEXT_BUTTON} style={{ color: 'var(--name)', fontWeight: 600 }}>
+        <Link href="/flashcards/new" className={TEXT_BUTTON} style={{ color: 'var(--name)', fontWeight: 600 }}>
           New
         </Link>
       </div>
@@ -28,7 +28,7 @@ export default async function FlashcardsHome() {
           {sets.map((set) => (
             <li key={set.id} className="border-b" style={{ borderColor: 'var(--border)' }}>
               <Link
-                href={`/flashcards-draft/${set.id}`}
+                href={`/flashcards/${set.id}`}
                 className="flex items-baseline justify-between gap-6 py-5 transition-opacity hover:opacity-60"
               >
                 <span className="text-[18px] md:text-[21px]" style={{ fontWeight: 600 }}>

@@ -13,7 +13,7 @@ export default async function EditSetPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className={PAGE} style={UI}>
-      <Link href={`/flashcards-draft/${set.id}`} className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
+      <Link href={`/flashcards/${set.id}`} className={`${TEXT_BUTTON} text-[15px]`} style={MUTED}>
         {set.title}
       </Link>
       <div className="mt-6">
