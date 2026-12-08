@@ -174,19 +174,6 @@ function SectionHeader({ open, onOpen, children }: { open: boolean; onOpen: () =
 export default function YouthStemlinePage() {
   const [stage, jump] = useMobileStages()
 
-  // The photo is sized to the coverage column's height (header + links), so
-  // the two sit as one block. CSS can't derive the image's width from a
-  // stretched height, so the column is measured instead.
-  const coverageRef = useRef<HTMLDivElement>(null)
-  const [coverageHeight, setCoverageHeight] = useState<number>()
-  useEffect(() => {
-    const el = coverageRef.current
-    if (!el) return
-    const observer = new ResizeObserver(() => setCoverageHeight(el.getBoundingClientRect().height))
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
   return (
     <main className="relative w-full" style={{ minHeight: '100vh', background: BG }}>
       <div className="relative mx-auto" style={{ maxWidth: 1512, minHeight: '100vh' }}>
@@ -303,20 +290,20 @@ export default function YouthStemlinePage() {
         </div>
 
         {/* Media coverage — top of the right half on desktop, after the overview on mobile */}
-        <section className="px-5 md:px-10 pt-12 pb-16 md:flex md:items-start md:gap-10">
-          <div ref={coverageRef} className="md:shrink-0">
+        <section className="px-5 md:px-10 pt-12 pb-16">
           <SectionHeader open={stage === 2} onOpen={() => jump(2)}>
             Media coverage
           </SectionHeader>
           <Reveal open={stage === 2}>
-          {/* Same row style as the Initiatives / Pieces lists on the home page */}
-          <ul className="list-none" style={{ margin: 0, padding: 0, paddingTop: '16px', color: 'var(--text)' }}>
+          {/* Same row style as the Initiatives / Pieces lists on the home page.
+              On wide screens (lg+) the links fill two columns of two, top to bottom. */}
+          <ul className="list-none lg:grid lg:grid-flow-col lg:grid-rows-2 lg:justify-start lg:gap-x-11" style={{ margin: 0, padding: 0, paddingTop: '16px', color: 'var(--text)' }}>
             {COVERAGE.map((item) => (
               <li key={item.href}>
                 {'internal' in item ? (
                   <Link
                     href={item.href}
-                    className="flex items-baseline gap-1 py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
+                    className="flex items-baseline gap-1 whitespace-nowrap py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
                     style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
                   >
                     {item.label}
@@ -326,7 +313,7 @@ export default function YouthStemlinePage() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-baseline gap-1 py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
+                    className="flex items-baseline gap-1 whitespace-nowrap py-[3px] text-[17px] md:text-[19px] no-underline transition-opacity hover:opacity-60"
                     style={{ fontFamily: 'var(--font-garamond), serif', color: 'var(--text)' }}
                   >
                     {item.label}
@@ -337,15 +324,13 @@ export default function YouthStemlinePage() {
             ))}
           </ul>
           </Reveal>
-          </div>
 
-          {/* Wide screens only (lg+), as tall as the coverage column beside it */}
+          {/* Desktop only: team photo in a fixed box under the links. */}
           <Image
             src={teamPhoto}
             alt="Ronak and three Youth Stemline teammates smiling in a library"
-            sizes="400px"
-            className="hidden w-auto lg:block"
-            style={{ height: coverageHeight, visibility: coverageHeight ? 'visible' : 'hidden' }}
+            sizes="450px"
+            className="mt-10 hidden aspect-[45/29] w-full max-w-[450px] object-cover md:block"
           />
         </section>
         </div>
