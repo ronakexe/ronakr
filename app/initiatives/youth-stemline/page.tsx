@@ -14,7 +14,7 @@ export default function YouthStemlinePage() {
               Youth Stemline
             </h1>
             <a
-              href="https://youthstemline.org"
+              href="https://youthstemline.com"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-baseline gap-1 rounded-[1px] text-[18px] leading-none px-1 pt-0.5 pb-1 no-underline bg-[var(--text)] text-[var(--bg)] hover:underline focus-visible:underline"
