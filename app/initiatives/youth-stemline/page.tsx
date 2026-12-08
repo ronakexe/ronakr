@@ -1,3 +1,7 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
 const BG = 'var(--bg)'
 
 const COVERAGE = [
@@ -37,7 +41,128 @@ function ExternalIcon() {
   )
 }
 
+// Mobile-only collapsible block: rows animate 0fr → 1fr so opening it pushes
+// whatever follows down, while the content fades in. On desktop (md+) the
+// overrides keep it permanently open.
+function Reveal({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={`grid transition-[grid-template-rows,opacity,visibility] duration-500 ease-out md:visible md:grid-rows-[1fr] md:opacity-100 ${
+        open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'
+      }`}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
+
+// 0 = only the headers, 1 = overview open, 2 = media coverage open.
+type Stage = 0 | 1 | 2
+
+// On mobile, a swipe (or wheel) moves between stages: down from the closed
+// state opens the overview; once the overview has been read to the bottom,
+// another swipe swaps it for the media coverage. Swiping back up at the top
+// of the page steps back.
+function useMobileStages() {
+  const [stage, setStage] = useState<Stage>(0)
+  const stageRef = useRef<Stage>(0)
+
+  const jump = (next: Stage) => {
+    stageRef.current = next
+    setStage(next)
+    if (next === 2) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 767px)')
+    let lockUntil = 0
+    let lastScroll = 0
+
+    const atTop = () => window.scrollY <= 1
+    const atBottom = () =>
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+
+    const go = (next: Stage) => {
+      const now = Date.now()
+      if (now < lockUntil || next === stageRef.current) return
+      lockUntil = now + 700
+      jump(next)
+    }
+
+    const advance = (bottom: boolean) => {
+      if (stageRef.current === 0) go(1)
+      else if (stageRef.current === 1 && bottom) go(2)
+    }
+    const retreat = (top: boolean) => {
+      if (!top) return
+      if (stageRef.current === 2) go(1)
+      else if (stageRef.current === 1) go(0)
+    }
+
+    // Edge state is read at the start of each swipe, so the swipe that scrolls
+    // to the end of the overview doesn't also flip to the next stage.
+    let startY = 0
+    let startTop = true
+    let startBottom = false
+    let handled = false
+    const onTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0].clientY
+      startTop = atTop()
+      startBottom = atBottom()
+      handled = false
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (handled || !mobile.matches) return
+      const dy = startY - e.touches[0].clientY
+      if (dy > 40) {
+        handled = true
+        advance(startBottom)
+      } else if (dy < -40) {
+        handled = true
+        retreat(startTop)
+      }
+    }
+
+    // Wheel only counts once the page has come to rest at an edge, so scroll
+    // momentum that carries into the edge doesn't flip the stage by itself.
+    const onScroll = () => {
+      lastScroll = Date.now()
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (!mobile.matches || Date.now() - lastScroll < 250) return
+      if (e.deltaY > 0) advance(atBottom())
+      else if (e.deltaY < 0) retreat(atTop())
+    }
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('wheel', onWheel, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('wheel', onWheel)
+    }
+  }, [])
+
+  return [stage, jump] as const
+}
+
+// Section header that doubles as the mobile tap target for its section.
+function SectionHeader({ open, onOpen, children }: { open: boolean; onOpen: () => void; children: React.ReactNode }) {
+  return (
+    <h2 className="text-[18px]" style={{ fontFamily: 'var(--font-garamond)', fontWeight: 700, color: 'var(--text)', margin: 0 }}>
+      <button type="button" onClick={onOpen} aria-expanded={open} className="cursor-pointer text-left md:cursor-default">
+        {children}
+      </button>
+    </h2>
+  )
+}
+
 export default function YouthStemlinePage() {
+  const [stage, jump] = useMobileStages()
+
   return (
     <main className="relative w-full" style={{ minHeight: '100vh', background: BG }}>
       <div className="relative mx-auto" style={{ maxWidth: 1512, minHeight: '100vh' }}>
@@ -77,12 +202,13 @@ export default function YouthStemlinePage() {
             A youth-led STEM publication hosting workshops across the Dallas area.
           </p>
 
-          <h2
-            className="text-[18px] px-5 md:px-10"
-            style={{ fontFamily: 'var(--font-garamond)', fontWeight: 700, color: 'var(--text)', margin: 0, paddingTop: '48px' }}
-          >
-            About the project
-          </h2>
+          <div className="px-5 md:px-10" style={{ paddingTop: '48px' }}>
+            <SectionHeader open={stage === 1} onOpen={() => jump(1)}>
+              About the project
+            </SectionHeader>
+          </div>
+
+          <Reveal open={stage === 1}>
 
           <p
             className="text-[18px] px-5 md:px-10"
@@ -144,16 +270,15 @@ export default function YouthStemlinePage() {
             Together, we hope to use these initiatives to build curiosity in kids by making
             STEM pressure free and accessible.
           </p>
+          </Reveal>
         </div>
 
-        {/* Coverage — top of the right half on desktop, after the overview on mobile */}
+        {/* Media coverage — top of the right half on desktop, after the overview on mobile */}
         <section className="px-5 md:px-10 pt-12 md:pt-[56px] pb-16">
-          <h2
-            className="text-[18px]"
-            style={{ fontFamily: 'var(--font-garamond)', fontWeight: 700, color: 'var(--text)', margin: 0 }}
-          >
-            Coverage
-          </h2>
+          <SectionHeader open={stage === 2} onOpen={() => jump(2)}>
+            Media coverage
+          </SectionHeader>
+          <Reveal open={stage === 2}>
           {/* Same row style as the Initiatives / Pieces lists on the home page */}
           <ul className="list-none" style={{ margin: 0, padding: 0, paddingTop: '16px', color: 'var(--text)' }}>
             {COVERAGE.map((item) => (
@@ -171,6 +296,7 @@ export default function YouthStemlinePage() {
               </li>
             ))}
           </ul>
+          </Reveal>
         </section>
         </div>
       </div>
