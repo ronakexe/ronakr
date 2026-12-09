@@ -4,6 +4,7 @@ import failedComic from './piece-assets/failed comic/failed-comic-icon.png'
 import humanError from './piece-assets/human error/human-error-icon.png'
 import jimmySidewalk from './piece-assets/jimmy sidewalk/sidewalk-jimmy-icon.png'
 import supernova from './piece-assets/supernova/supernova-icon.png'
+import mimeTime from './piece-assets/mime time/mime-time-icon.jpg'
 import googleCloud from './piece-assets/google cloud/google-cloud-icon.svg'
 import youthStemlineIcon from '../initiatives/youth stemline/icon.svg'
 import youthStemlineIconDark from '../initiatives/youth stemline/icon-dark.svg'
@@ -31,7 +32,7 @@ export type Piece = {
 }
 
 export const pieces: Piece[] = [
-  { title: 'Mime Time', image: null, date: 'Coming Soon' },
+  { title: 'Mime Time', image: mimeTime, href: '/pieces/mime-time', date: 'Dec 2026' },
   {
     title: 'Google Cloud in 2026',
     image: googleCloud,
