@@ -1,11 +1,10 @@
 const BG = 'var(--bg)'
 
-// TODO: point this at the real Daisy download once it's ready.
-const DOWNLOAD_HREF = '#'
+const SITE_HREF = 'https://daisy.ronakramnani.com'
 
-// Arrow dropping into a tray — same square caps and stroke as the
-// external-link mark on the Youth Stemline page.
-function DownloadIcon() {
+// Box-with-arrow mark for links that leave the site — same as the
+// Youth Stemline page's "visit" button.
+function ExternalIcon() {
   return (
     <svg
       aria-hidden="true"
@@ -19,10 +18,11 @@ function DownloadIcon() {
       strokeLinecap="square"
       strokeLinejoin="miter"
     >
-      <path d="M4 15v5h16v-5" />
-      {/* Flat end under the arrowhead's mitred tip, as in the external icon. */}
-      <path d="M12 3v12" strokeLinecap="butt" />
-      <path d="M7 10l5 5 5-5" />
+      <path d="M10 4H4v16h16v-6" />
+      <path d="M14 4h6v6" />
+      {/* Flat end tucked under the arrowhead's mitred corner — a square cap
+          here would poke out past the tip diagonally. */}
+      <path d="M20 4l-9 9" strokeLinecap="butt" />
     </svg>
   )
 }
@@ -40,13 +40,14 @@ export default function DaisyPage() {
               Daisy
             </h1>
             <a
-              href={DOWNLOAD_HREF}
-              download
+              href={SITE_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-baseline gap-1 rounded-[1px] text-[18px] leading-none px-1 pt-0.5 pb-1 no-underline bg-[var(--text)] text-[var(--bg)] hover:underline focus-visible:underline"
               style={{ fontFamily: 'var(--font-garamond)', fontWeight: 400 }}
             >
-              download
-              <DownloadIcon />
+              visit
+              <ExternalIcon />
             </a>
           </div>
 
