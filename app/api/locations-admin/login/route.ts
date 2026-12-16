@@ -1,30 +1,22 @@
 import { NextResponse } from 'next/server'
 import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, isAdminPassword } from '@/lib/locationsAdminAuth'
 
-// The admin's password form posts here. Right password: set the cookie
-// proxy.ts checks and go back to the admin. Wrong: back to the form with an error.
+// The admin's password field checks each keystroke here. Right password: set
+// the cookie proxy.ts checks, and the page reloads into the admin.
 export async function POST(req: Request) {
-  const form = await req.formData()
-  const password = form.get('password')
-  const ok = typeof password === 'string' && (await isAdminPassword(password))
-
-  // On the subdomain the admin lives at /admin; elsewhere (locally) at /locations-admin.
-  const host = req.headers.get('host') ?? ''
-  const adminPath = host.startsWith('locations.') ? '/admin' : '/locations-admin'
-  // A bare path, so the browser stays on whichever host it posted from.
-  const res = new NextResponse(null, {
-    status: 303,
-    headers: { Location: ok ? adminPath : `${adminPath}?error=1` },
-  })
-
-  if (ok) {
-    res.cookies.set(ADMIN_COOKIE, password, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: ADMIN_COOKIE_MAX_AGE,
-    })
+  const { password } = (await req.json().catch(() => ({}))) as { password?: unknown }
+  if (typeof password !== 'string' || !(await isAdminPassword(password))) {
+    // A plain "no", not a 401: partial passwords are expected while typing.
+    return NextResponse.json({ ok: false })
   }
+
+  const res = NextResponse.json({ ok: true })
+  res.cookies.set(ADMIN_COOKIE, password, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: ADMIN_COOKIE_MAX_AGE,
+  })
   return res
 }
