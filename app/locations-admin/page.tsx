@@ -14,10 +14,14 @@ function photoSrc(photo: string) {
   return photo.startsWith('http') ? `/_next/image?url=${encodeURIComponent(photo)}&w=256&q=75` : photo
 }
 
-// Thumbnails use the same button-scaled corners as the public cards: 1/24 of
-// the short side, so 2px on these 48px-tall thumbs.
-const THUMB_HEIGHT = 48
-const THUMB_RADIUS = THUMB_HEIGHT / 24
+// Thumbnails are as tall as the row's text (1em), with the same button-scaled
+// corners as the public cards: 1/24 of the short side.
+const THUMB_HEIGHT = '1em'
+const THUMB_RADIUS = 'calc(1em / 24)'
+// Every cell uses the site's regular list text size.
+// px-3 keeps text off the edge of the striped rows; the table's -mx-3 pulls
+// it back so the text still lines up with the heading above.
+const CELL = 'px-3 py-1.5 text-[17px] whitespace-nowrap md:text-[19px]'
 
 export default function LocationsAdminPage() {
   return (
@@ -28,44 +32,58 @@ export default function LocationsAdminPage() {
         adding and editing them from here isn&rsquo;t hooked up yet.
       </p>
 
-      <ul className="mt-10 max-w-[760px]" style={{ borderTop: '0.5px solid var(--text)' }}>
-        {locations.map((location) => (
-          <li
-            key={location.name}
-            className="flex items-center justify-between gap-6 py-4"
-            style={{ borderBottom: '0.5px solid var(--text)' }}
-          >
-            <div className="min-w-0">
-              <span className="block text-[17px] font-bold md:text-[19px]">{location.name}</span>
-              <span className="block text-[15px]" style={{ opacity: 0.6 }}>
-                {location.address}
-              </span>
-              <span className="block text-[13px] italic" style={{ opacity: 0.45 }}>
-                {location.photos.length} {location.photos.length === 1 ? 'photo' : 'photos'}
-              </span>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              {location.photos.map((photo, i) =>
-                photo.includes('gradient(') ? (
-                  <div
-                    key={i}
-                    style={{ height: THUMB_HEIGHT, aspectRatio: '4 / 3', borderRadius: THUMB_RADIUS, background: photo }}
-                  />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={i}
-                    src={photoSrc(photo)}
-                    alt={`${location.name} photo ${i + 1}`}
-                    className="block w-auto"
-                    style={{ height: THUMB_HEIGHT, borderRadius: THUMB_RADIUS }}
-                  />
-                ),
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {/* Laid out like a sheet: a header row and one row per location, in
+          columns. Scrolls sideways on narrow screens rather than wrapping. */}
+      <div className="-mx-3 mt-10 overflow-x-auto">
+        {/* border-separate (spacing 0): collapsed tables ignore rounded corners on cells. */}
+        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
+          <thead>
+            <tr>
+              {['Name', 'Address', 'Photos'].map((col) => (
+                <th key={col} className="section-label px-3 pb-3 text-[13px] font-bold md:text-[14px]">
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {locations.map((location) => (
+              <tr
+                key={location.name}
+                // Every other row a little darker than the page, with rounded
+                // ends. The shade goes on the cells, which can be rounded.
+                className="align-middle even:[&>td]:bg-[color-mix(in_srgb,var(--bg),black_22%)] [&>td:first-child]:rounded-l-[10px] [&>td:last-child]:rounded-r-[10px]"
+              >
+                <td className={CELL}>{location.name}</td>
+                <td className={CELL}>
+                  {location.address}
+                </td>
+                <td className={CELL}>
+                  <div className="flex items-center gap-2">
+                    {location.photos.map((photo, i) =>
+                      photo.includes('gradient(') ? (
+                        <div
+                          key={i}
+                          style={{ height: THUMB_HEIGHT, aspectRatio: '4 / 3', borderRadius: THUMB_RADIUS, background: photo }}
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={i}
+                          src={photoSrc(photo)}
+                          alt={`${location.name} photo ${i + 1}`}
+                          className="block w-auto"
+                          style={{ height: THUMB_HEIGHT, borderRadius: THUMB_RADIUS }}
+                        />
+                      ),
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </main>
   )
 }
