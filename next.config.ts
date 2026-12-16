@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: '*.public.blob.vercel-storage.com',
       },
+      // Linked listing photos on the /locations draft.
+      { protocol: 'https', hostname: 'images1.showcase.com' },
+      { protocol: 'https', hostname: 'www.dallasparks.org' },
     ],
   },
 }

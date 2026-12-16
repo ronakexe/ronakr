@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSitePath } from '@/lib/useSitePath'
 
 const DURATION = 420
 const EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
@@ -48,7 +48,7 @@ function isEntryPath(path: string) {
 // showing the page we left, so the only thing that animates in is the real,
 // already-rendered incoming page.
 export default function PageTransition({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+  const pathname = useSitePath()
   const hostRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const snapshot = useRef<Snapshot | null>(null)

@@ -3,7 +3,8 @@
 import Image, { type StaticImageData } from 'next/image'
 import { useEffect, useRef } from 'react'
 
-export type Slide = { src: StaticImageData; alt: string }
+// `src` is a bundled image, or a URL/path string (used by the /locations draft).
+export type Slide = { src: StaticImageData | string; alt: string }
 
 const GAP = 8 // px between slides
 const AUTO_ADVANCE_MS = 5_000 // moves on to the next photo this often, until the visitor takes over
@@ -15,7 +16,13 @@ const AUTO_ADVANCE_MS = 5_000 // moves on to the next photo this often, until th
 // one copy's width to the same spot in the middle copy. That jump lands on an
 // identical picture, so it can't be seen. Mouse users can also drag it, since
 // a plain wheel only scrolls vertically.
-export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
+export default function PhotoCarousel({
+  slides,
+  label = 'Workshop photos',
+}: {
+  slides: Slide[]
+  label?: string
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const n = slides.length
 
@@ -173,7 +180,7 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
     <div
       ref={ref}
       role="region"
-      aria-label="Workshop photos"
+      aria-label={label}
       className="flex h-full w-full cursor-grab rounded-[12px] snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       style={{ gap: GAP }}
     >
@@ -181,13 +188,23 @@ export default function PhotoCarousel({ slides }: { slides: Slide[] }) {
         const isCopy = i < n || i >= 2 * n
         return (
           <div key={i} className="h-full shrink-0 snap-center" aria-hidden={isCopy || undefined}>
-            <Image
-              src={slide.src}
-              alt={isCopy ? '' : slide.alt}
-              sizes="400px"
-              draggable={false}
-              className="block h-full w-auto max-w-none select-none"
-            />
+            {typeof slide.src === 'string' ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={slide.src}
+                alt={isCopy ? '' : slide.alt}
+                draggable={false}
+                className="block h-full w-auto max-w-none select-none"
+              />
+            ) : (
+              <Image
+                src={slide.src}
+                alt={isCopy ? '' : slide.alt}
+                sizes="400px"
+                draggable={false}
+                className="block h-full w-auto max-w-none select-none"
+              />
+            )}
           </div>
         )
       })}

@@ -2,11 +2,12 @@
 
 import { useRef } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { useSitePath } from '@/lib/useSitePath'
 import CloverIcon from '@/components/CloverIcon'
 
 // Secret gesture on the clover: tap, tap, then press and hold on the third
-// tap to open /more.
+// tap to open /more (or /locations-admin from the locations pages).
 const TAP_MAX_MS = 300 // longer than this and a press isn't a "tap"
 const TAP_GAP_MS = 400 // max pause between one tap's release and the next press
 const HOLD_MS = 600 // how long the third press must be held
@@ -54,9 +55,15 @@ const LABELS = ['initiatives', 'pieces'] as const
 // vertically-centered (home) and top-docked (everywhere else) position via
 // a plain CSS transition, so it stays put across navigation.
 export default function SiteChrome() {
-  const pathname = usePathname()
+  const pathname = useSitePath()
   const router = useRouter()
-  const cloverGesture = useTripleTapHold(() => router.push('/more'))
+  // The film-locations site (locations.ronakramnani.com, see proxy.ts) and its
+  // admin carry their own title in the name's spot, linking back to the
+  // locations index, and the clover gesture there opens the admin instead of
+  // /more. On the subdomain, proxy.ts turns these links into "/" and "/admin".
+  const isLocations =
+    pathname === '/locations' || pathname.startsWith('/locations/') || pathname === '/locations-admin'
+  const cloverGesture = useTripleTapHold(() => router.push(isLocations ? '/locations-admin' : '/more'))
   // /more shows only the name and clover, in exactly their home-page spots.
   const isMore = pathname === '/more'
   // Section labels only belong on the home index. Elsewhere they're hidden
@@ -70,11 +77,11 @@ export default function SiteChrome() {
     <header className={`${sidePadding} home:px-14`}>
       <div className="flex items-center justify-between gap-8">
         <Link
-          href="/"
+          href={isLocations ? '/locations' : '/'}
           className="text-[32px] leading-none md:text-[44px]"
           style={{ fontFamily: "'Redaction 50', serif", color: 'var(--name)' }}
         >
-          Ronak Ramnani
+          {isLocations ? 'Locations' : 'Ronak Ramnani'}
         </Link>
         <span
           {...cloverGesture}

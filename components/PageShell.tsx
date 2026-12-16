@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useSitePath } from '@/lib/useSitePath'
 import SiteChrome from '@/components/SiteChrome'
 import PageTransition from '@/components/PageTransition'
 
@@ -31,7 +31,7 @@ const SLIDE_MS = 420
 // height, or a mobile URL bar collapsing. Those are corrections, not
 // navigation — they apply instantly, and only a route change slides.
 export default function PageShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+  const pathname = useSitePath()
   // /more lays out exactly like home (see app/more/page.tsx).
   const isHome = pathname === '/' || pathname === '/more'
   const blockRef = useRef<HTMLDivElement>(null)

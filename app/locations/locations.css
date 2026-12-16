@@ -1,0 +1,44 @@
+/* ── Locations draft: photo pairs ─────────────────────────────────────────────
+   Hovering the card fans its photos open. Hovering one photo lifts it forward
+   (straighter, larger, deeper shadow) while the other dims and sinks back.
+   The region's z-index flips to the front at once on hover, but waits for the
+   photo to settle before dropping back, so it never cuts behind mid-motion. */
+.loc-photo-region {
+  z-index: 0;
+  transition: z-index 0s linear 360ms;
+}
+
+.loc-photo-region:has(.loc-photo:hover) {
+  z-index: 10;
+  transition-delay: 0s;
+}
+
+.loc-photo {
+  transform: rotate(var(--r));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 360ms ease,
+    filter 360ms ease;
+}
+
+.loc-card:hover .loc-photo {
+  transform: rotate(var(--rh)) scale(1.03);
+}
+
+.loc-card:has(.loc-photo:hover) .loc-photo:not(:hover) {
+  transform: rotate(var(--rh)) scale(0.96);
+  filter: brightness(0.6);
+}
+
+.loc-card .loc-photo:hover {
+  transform: rotate(calc(var(--rh) * 0.3)) translateY(-6px) scale(1.08);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loc-photo,
+  .loc-photo-region {
+    transition: none;
+  }
+}
